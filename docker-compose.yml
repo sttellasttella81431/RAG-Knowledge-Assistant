@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rag_assistant
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: rag_local_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - rag_postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgresql+psycopg://rag_user:rag_local_password@postgres:5432/rag_assistant
+    ports:
+      - "8010:8010"
+
+volumes:
+  rag_postgres_data:
